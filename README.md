@@ -304,17 +304,7 @@ Lead fetching and total document count run concurrently for better API performan
 
 ---
 
-# Git Commit Convention
 
-```bash
-feat: add analytics aggregation
-fix: resolve JWT auth bug
-refactor: move logic to service layer
-style: improve dashboard spacing
-docs: update README
-```
-
----
 
 # Future Improvements
 
