@@ -1,99 +1,68 @@
 import { useState } from "react";
-import {Link,useNavigate,} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../api/axios";
 import useAuthStore from "../context/authStore";
 import { motion } from "framer-motion";
 
 const Login = () => {
-
-  const navigate =useNavigate();
-  const login =useAuthStore((state) => state.login);
-  const [email,setEmail] =useState("");
-  const [password,setPassword] =useState("");
-  const [loading,setLoading] =useState(false);
-  const handleLogin =async () => {
+  const navigate = useNavigate();
+  const login = useAuthStore((state) => state.login);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const handleLogin = async () => {
     if (!email || !password) {
-
-      toast.error(
-        "All fields required"
-      );
+      toast.error("All fields required");
 
       return;
-
     }
 
     if (!email.includes("@")) {
-
-      toast.error(
-        "Invalid email"
-      );
+      toast.error("Invalid email");
 
       return;
-
     }
 
     if (password.length < 6) {
-
-      toast.error(
-        "Password too short"
-      );
+      toast.error("Password too short");
 
       return;
-
     }
 
     try {
-
       setLoading(true);
 
-      const res =
-        await api.post(
-          "/auth/login",
-          {
-            email,
-            password,
-          }
-        );
+      const res = await api.post("/auth/login", {
+        email,
+        password,
+      });
 
-      login(
-        res.data.data.token,
-        res.data.data.user
-      );
+      login(res.data.data.token, res.data.data.user);
 
-      toast.success(
-        "Welcome back to Smart Leads CRM"
-      );
+      toast.success("Welcome back to Smart Leads CRM");
 
       navigate("/dashboard");
-
     } catch (error) {
-
-      toast.error(
-        "Invalid credentials"
-      );
-
+      toast.error("Invalid credentials");
     } finally {
-
       setLoading(false);
-
     }
-
   };
-      
 
   return (
-
     <div className="min-h-screen flex items-center justify-center bg-[#020617] relative overflow-hidden  px-6 ">
-      <div className=" w-[500px] h-[500px]  bg-indigo-500/30 blur-[120px] rounded-full top-[-100px] left-[-100px] absolute"/>
-      <div className= "absolute w-[500px] h-[500px]  bg-purple-500/20 blur-[120px] rounded-full bottom-[-100px] right-[-100px]"/>
+      <div className=" w-[500px] h-[500px]  bg-indigo-500/30 blur-[120px] rounded-full top-[-100px] left-[-100px] absolute" />
+      <div className="absolute w-[500px] h-[500px]  bg-purple-500/20 blur-[120px] rounded-full bottom-[-100px] right-[-100px]" />
 
-      <motion.div initial={{opacity: 0,scale: 0.95,y: 30,}}
-        animate={{opacity: 1,scale: 1,y: 0,}}
-        transition={{duration: 0.6,}}
-        className=" relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-6xl rounded-[40px] overflow-hidden border  border-white/10  bg-white/5 backdrop-blur-2xl shadow-2xl">
-
-        <div className="
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 30 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className=" relative z-10 grid grid-cols-1 lg:grid-cols-2 w-full max-w-6xl rounded-[40px] overflow-hidden border  border-white/10  bg-white/5 backdrop-blur-2xl shadow-2xl"
+      >
+        <div
+          className="
             hidden
             lg:flex
             flex-col
@@ -105,9 +74,7 @@ const Login = () => {
             text-white
           "
         >
-
           <div>
-
             <h1
               className="
                 text-5xl
@@ -126,14 +93,9 @@ const Login = () => {
                 leading-relaxed
               "
             >
-              Manage leads,
-              analytics,
-              sales pipeline,
-              and growth —
-              all in one
+              Manage leads, analytics, sales pipeline, and growth — all in one
               enterprise platform.
             </p>
-
           </div>
 
           {/* TESTIMONIAL */}
@@ -148,28 +110,16 @@ const Login = () => {
               backdrop-blur-xl
             "
           >
-
             <p className="text-white/80">
-              “This CRM helped us
-              increase conversions
-              by 38% in just
-              2 months.”
+              “This CRM helped us increase conversions by 38% in just 2 months.”
             </p>
 
             <div className="mt-5">
+              <h3 className="font-semibold">Sarah Johnson</h3>
 
-              <h3 className="font-semibold">
-                Sarah Johnson
-              </h3>
-
-              <p className="text-sm text-white/70">
-                Growth Manager
-              </p>
-
+              <p className="text-sm text-white/70">Growth Manager</p>
             </div>
-
           </div>
-
         </div>
 
         {/* RIGHT */}
@@ -182,9 +132,7 @@ const Login = () => {
             text-white
           "
         >
-
           <div className="max-w-md mx-auto">
-
             <h2
               className="
                 text-4xl
@@ -200,18 +148,15 @@ const Login = () => {
                 mt-3
               "
             >
-              Login to continue
-              to your dashboard
+              Login to continue to your dashboard
             </p>
 
             {/* FORM */}
 
             <div className="mt-10 space-y-6">
-
               {/* EMAIL */}
 
               <div>
-
                 <label
                   className="
                     text-sm
@@ -225,11 +170,7 @@ const Login = () => {
                   type="email"
                   placeholder="Enter email"
                   value={email}
-                  onChange={(e) =>
-                    setEmail(
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => setEmail(e.target.value)}
                   className="
                     w-full
                     mt-2
@@ -246,13 +187,11 @@ const Login = () => {
                     transition-all
                   "
                 />
-
               </div>
 
               {/* PASSWORD */}
 
               <div>
-
                 <label
                   className="
                     text-sm
@@ -266,11 +205,7 @@ const Login = () => {
                   type="password"
                   placeholder="Enter password"
                   value={password}
-                  onChange={(e) =>
-                    setPassword(
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => setPassword(e.target.value)}
                   className="
                     w-full
                     mt-2
@@ -287,7 +222,6 @@ const Login = () => {
                     transition-all
                   "
                 />
-
               </div>
 
               {/* REMEMBER + FORGOT */}
@@ -300,7 +234,6 @@ const Login = () => {
                   text-sm
                 "
               >
-
                 <label
                   className="
                     flex
@@ -309,7 +242,6 @@ const Login = () => {
                     text-slate-400
                   "
                 >
-
                   <input
                     type="checkbox"
                     className="
@@ -318,9 +250,7 @@ const Login = () => {
                       bg-white/5
                     "
                   />
-
                   Remember me
-
                 </label>
 
                 <button
@@ -332,25 +262,19 @@ const Login = () => {
                 >
                   Forgot Password?
                 </button>
-
               </div>
 
               {/* BUTTON */}
 
               <motion.button
-
                 whileHover={{
                   scale: 1.02,
                 }}
-
                 whileTap={{
                   scale: 0.98,
                 }}
-
                 onClick={handleLogin}
-
                 disabled={loading}
-
                 className="
                   w-full
                   bg-gradient-to-r
@@ -365,15 +289,8 @@ const Login = () => {
                   shadow-xl
                 "
               >
-
-                {
-                  loading
-                    ? "Signing In..."
-                    : "Sign In"
-                }
-
+                {loading ? "Signing In..." : "Sign In"}
               </motion.button>
-
             </div>
 
             {/* FOOTER */}
@@ -385,9 +302,7 @@ const Login = () => {
                 mt-8
               "
             >
-              Don’t have
-              an account?
-
+              Don’t have an account?
               <Link
                 to="/register"
                 className="
@@ -398,17 +313,11 @@ const Login = () => {
               >
                 Register
               </Link>
-
             </p>
-
           </div>
-
         </div>
-
       </motion.div>
-
     </div>
-
   );
 };
 

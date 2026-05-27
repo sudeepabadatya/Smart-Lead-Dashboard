@@ -1,183 +1,85 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-  Link,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
-import {
-  CSVLink,
-} from "react-csv";
+import { CSVLink } from "react-csv";
 
-import {
-  FiDownload,
-  FiSearch,
-  FiPlus,
-  FiTrash2,
-  FiEye,
-} from "react-icons/fi";
+import { FiDownload, FiSearch, FiPlus, FiTrash2, FiEye } from "react-icons/fi";
 
-import toast
-from "react-hot-toast";
+import toast from "react-hot-toast";
 
-import api
-from "../api/axios";
+import api from "../api/axios";
 
-import AddLeadModal
-from "../components/AddLeadModal";
+import AddLeadModal from "../components/AddLeadModal";
 
-import EditLeadModal
-from "../components/EditLeadModal";
+import EditLeadModal from "../components/EditLeadModal";
 
-import useDebounce
-from "../hooks/seDebounce";
+import useDebounce from "../hooks/seDebounce";
 
-import type { Lead }
-from "../types/lead";
+import type { Lead } from "../types/lead";
 
 const Leads = () => {
+  const [leads, setLeads] = useState<Lead[]>([]);
 
-  const [
-    leads,
-    setLeads,
-  ] = useState<Lead[]>([]);
+  const [search, setSearch] = useState("");
 
-  const [
-    search,
-    setSearch,
-  ] = useState("");
+  const debouncedSearch = useDebounce(search, 500);
 
-  const debouncedSearch =
-    useDebounce(search, 500);
+  const [status, setStatus] = useState("");
 
-  const [
-    status,
-    setStatus,
-  ] = useState("");
+  const [source, setSource] = useState("");
 
-  const [
-    source,
-    setSource,
-  ] = useState("");
+  const [sort, setSort] = useState("latest");
 
-  const [
-    sort,
-    setSort,
-  ] = useState("latest");
+  const [page, setPage] = useState(1);
 
-  const [
-    page,
-    setPage,
-  ] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const [
-    totalPages,
-    setTotalPages,
-  ] = useState(1);
-
-  const [
-    loading,
-    setLoading,
-  ] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   // FETCH LEADS
 
-  const fetchLeads =
-    async () => {
+  const fetchLeads = async () => {
+    try {
+      setLoading(true);
 
-      try {
+      const res = await api.get(
+        `/leads?search=${debouncedSearch}&status=${status}&source=${source}&sort=${sort}&page=${page}`,
+      );
 
-        setLoading(true);
+      setLeads(Array.isArray(res.data.data.leads) ? res.data.data.leads : []);
 
-        const res =
-          await api.get(
-
-            `/leads?search=${debouncedSearch}&status=${status}&source=${source}&sort=${sort}&page=${page}`
-
-          );
-
-        setLeads(
-          res.data.data
-        );
-
-        setTotalPages(
-          res.data.pagination.totalPages
-        );
-
-      } catch (error) {
-
-        console.log(error);
-
-        toast.error(
-          "Failed to fetch leads"
-        );
-
-      } finally {
-
-        setLoading(false);
-
-      }
-
-    };
+      setTotalPages(res.data.pagination?.totalPages || 1);
+    } catch (error) {
+      toast.error("Failed to fetch leads");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-
     fetchLeads();
-
-  }, [
-    debouncedSearch,
-    status,
-    source,
-    sort,
-    page,
-  ]);
+  }, [debouncedSearch, status, source, sort, page]);
 
   // DELETE
 
-  const deleteLead =
-    async (
-      id: string
-    ) => {
+  const deleteLead = async (id: string) => {
+    const confirmDelete = window.confirm("Delete this lead?");
 
-      const confirmDelete =
-        window.confirm(
-          "Delete this lead?"
-        );
+    if (!confirmDelete) return;
 
-      if (!confirmDelete)
-        return;
+    try {
+      await api.delete(`/leads/${id}`);
 
-      try {
+      setLeads((prev) => prev.filter((lead) => lead._id !== id));
 
-        await api.delete(
-          `/leads/${id}`
-        );
-
-        setLeads((prev) =>
-          prev.filter(
-            (lead) =>
-              lead._id !== id
-          )
-        );
-
-        toast.success(
-          "Lead deleted"
-        );
-
-      } catch (error) {
-
-        toast.error(
-          "Failed to delete lead"
-        );
-
-      }
-
-    };
+      toast.success("Lead deleted");
+    } catch (error) {
+      toast.error("Failed to delete lead");
+    }
+  };
 
   return (
-
     <div
       className="
         min-h-screen
@@ -187,7 +89,6 @@ const Leads = () => {
         md:p-8
       "
     >
-
       {/* HEADER */}
 
       <div
@@ -201,11 +102,9 @@ const Leads = () => {
           mb-8
         "
       >
-
         {/* LEFT */}
 
         <div>
-
           <h1
             className="
               text-4xl
@@ -226,11 +125,8 @@ const Leads = () => {
               dark:text-slate-400
             "
           >
-            Manage leads,
-            customer pipeline
-            and conversions.
+            Manage leads, customer pipeline and conversions.
           </p>
-
         </div>
 
         {/* ACTIONS */}
@@ -243,7 +139,6 @@ const Leads = () => {
             gap-4
           "
         >
-
           {/* EXPORT */}
 
           <CSVLink
@@ -267,19 +162,13 @@ const Leads = () => {
               transition-all
             "
           >
-
             <FiDownload />
-
             Export CSV
-
           </CSVLink>
 
           {/* ADD */}
 
-          <AddLeadModal
-            fetchLeads={fetchLeads}
-          >
-
+          <AddLeadModal fetchLeads={fetchLeads}>
             <button
               className="
                 h-[52px]
@@ -299,17 +188,11 @@ const Leads = () => {
                 transition-all
               "
             >
-
               <FiPlus />
-
               Add Lead
-
             </button>
-
           </AddLeadModal>
-
         </div>
-
       </div>
 
       {/* FILTERS */}
@@ -327,7 +210,6 @@ const Leads = () => {
           shadow-sm
         "
       >
-
         <div
           className="
             flex
@@ -335,11 +217,9 @@ const Leads = () => {
             gap-4
           "
         >
-
           {/* SEARCH */}
 
           <div className="relative">
-
             <FiSearch
               className="
                 absolute
@@ -354,11 +234,7 @@ const Leads = () => {
               type="text"
               placeholder="Search leads..."
               value={search}
-              onChange={(e) =>
-                setSearch(
-                  e.target.value
-                )
-              }
+              onChange={(e) => setSearch(e.target.value)}
               className="
                 w-full
                 md:w-[320px]
@@ -379,18 +255,13 @@ const Leads = () => {
                 focus:border-indigo-500
               "
             />
-
           </div>
 
           {/* STATUS */}
 
           <select
             value={status}
-            onChange={(e) =>
-              setStatus(
-                e.target.value
-              )
-            }
+            onChange={(e) => setStatus(e.target.value)}
             className="
               h-[54px]
               px-4
@@ -402,38 +273,22 @@ const Leads = () => {
               dark:bg-slate-900
             "
           >
+            <option value="">All Status</option>
 
-            <option value="">
-              All Status
-            </option>
+            <option value="New">New</option>
 
-            <option value="New">
-              New
-            </option>
+            <option value="Qualified">Qualified</option>
 
-            <option value="Qualified">
-              Qualified
-            </option>
+            <option value="Contacted">Contacted</option>
 
-            <option value="Contacted">
-              Contacted
-            </option>
-
-            <option value="Lost">
-              Lost
-            </option>
-
+            <option value="Lost">Lost</option>
           </select>
 
           {/* SOURCE */}
 
           <select
             value={source}
-            onChange={(e) =>
-              setSource(
-                e.target.value
-              )
-            }
+            onChange={(e) => setSource(e.target.value)}
             className="
               h-[54px]
               px-4
@@ -445,34 +300,20 @@ const Leads = () => {
               dark:bg-slate-900
             "
           >
+            <option value="">All Sources</option>
 
-            <option value="">
-              All Sources
-            </option>
+            <option value="Website">Website</option>
 
-            <option value="Website">
-              Website
-            </option>
+            <option value="Instagram">Instagram</option>
 
-            <option value="Instagram">
-              Instagram
-            </option>
-
-            <option value="Referral">
-              Referral
-            </option>
-
+            <option value="Referral">Referral</option>
           </select>
 
           {/* SORT */}
 
           <select
             value={sort}
-            onChange={(e) =>
-              setSort(
-                e.target.value
-              )
-            }
+            onChange={(e) => setSort(e.target.value)}
             className="
               h-[54px]
               px-4
@@ -484,22 +325,15 @@ const Leads = () => {
               dark:bg-slate-900
             "
           >
+            <option value="latest">Latest</option>
 
-            <option value="latest">
-              Latest
-            </option>
-
-            <option value="oldest">
-              Oldest
-            </option>
-
+            <option value="oldest">Oldest</option>
           </select>
 
           {/* RESET */}
 
           <button
             onClick={() => {
-
               setSearch("");
 
               setStatus("");
@@ -507,7 +341,6 @@ const Leads = () => {
               setSource("");
 
               setSort("latest");
-
             }}
             className="
               h-[54px]
@@ -520,13 +353,9 @@ const Leads = () => {
               font-medium
             "
           >
-
             Reset
-
           </button>
-
         </div>
-
       </div>
 
       {/* RESULTS */}
@@ -540,52 +369,37 @@ const Leads = () => {
           mb-4
         "
       >
-
         <p
           className="
             text-slate-500
           "
         >
-          Showing
-          {" "}
-          {leads.length}
-          {" "}
-          leads
+          Showing {leads.length} leads
         </p>
-
       </div>
 
       {/* LOADING */}
 
       {loading && (
-
         <div className="space-y-4">
-
-          {[...Array(5)].map(
-            (_, index) => (
-
-              <div
-                key={index}
-                className="
+          {[...Array(5)].map((_, index) => (
+            <div
+              key={index}
+              className="
                   h-20
                   rounded-2xl
                   bg-slate-200
                   dark:bg-slate-800
                   animate-pulse
                 "
-              />
-
-            )
-          )}
-
+            />
+          ))}
         </div>
-
       )}
 
       {/* TABLE */}
 
       {!loading && (
-
         <div
           className="
             overflow-hidden
@@ -599,9 +413,7 @@ const Leads = () => {
             shadow-sm
           "
         >
-
           <table className="w-full">
-
             <thead
               className="
                 bg-white
@@ -611,39 +423,22 @@ const Leads = () => {
                 dark:border-slate-800
               "
             >
-
               <tr>
+                <th className="p-5 text-left">Name</th>
 
-                <th className="p-5 text-left">
-                  Name
-                </th>
+                <th className="text-left">Email</th>
 
-                <th className="text-left">
-                  Email
-                </th>
+                <th className="text-left">Status</th>
 
-                <th className="text-left">
-                  Status
-                </th>
+                <th className="text-left">Source</th>
 
-                <th className="text-left">
-                  Source
-                </th>
-
-                <th className="text-left">
-                  Actions
-                </th>
-
+                <th className="text-left">Actions</th>
               </tr>
-
             </thead>
 
             <tbody>
-
               {leads.length === 0 && (
-
                 <tr>
-
                   <td
                     colSpan={5}
                     className="
@@ -651,7 +446,6 @@ const Leads = () => {
                       py-24
                     "
                   >
-
                     <h2
                       className="
                         text-3xl
@@ -667,22 +461,16 @@ const Leads = () => {
                         mt-3
                       "
                     >
-                      Add your first lead
-                      to start tracking.
+                      Add your first lead to start tracking.
                     </p>
-
                   </td>
-
                 </tr>
-
               )}
 
-              {leads.map(
-                (lead) => (
-
-                  <tr
-                    key={lead._id}
-                    className="
+              {leads.map((lead) => (
+                <tr
+                  key={lead._id}
+                  className="
                       border-t
                       border-slate-200
                       dark:border-slate-800
@@ -690,22 +478,19 @@ const Leads = () => {
                       dark:hover:bg-white/[0.03]
                       transition-all
                     "
-                  >
+                >
+                  {/* NAME */}
 
-                    {/* NAME */}
-
-                    <td className="p-5">
-
-                      <div
-                        className="
+                  <td className="p-5">
+                    <div
+                      className="
                           flex
                           items-center
                           gap-3
                         "
-                      >
-
-                        <div
-                          className="
+                    >
+                      <div
+                        className="
                             w-10
                             h-10
                             rounded-full
@@ -718,41 +503,33 @@ const Leads = () => {
                             text-white
                             font-semibold
                           "
-                        >
-                          {lead.name
-                            .charAt(0)}
-                        </div>
+                      >
+                        {lead.name.charAt(0)}
+                      </div>
 
-                        <div>
-
-                          <h3
-                            className="
+                      <div>
+                        <h3
+                          className="
                               font-semibold
                               text-slate-900
                               dark:text-white
                             "
-                          >
-                            {lead.name}
-                          </h3>
-
-                        </div>
-
+                        >
+                          {lead.name}
+                        </h3>
                       </div>
+                    </div>
+                  </td>
 
-                    </td>
+                  {/* EMAIL */}
 
-                    {/* EMAIL */}
+                  <td>{lead.email}</td>
 
-                    <td>
-                      {lead.email}
-                    </td>
+                  {/* STATUS */}
 
-                    {/* STATUS */}
-
-                    <td>
-
-                      <span
-                        className={`
+                  <td>
+                    <span
+                      className={`
                           px-4
                           py-2
                           rounded-full
@@ -761,54 +538,38 @@ const Leads = () => {
 
                           ${
                             lead.status === "New"
-
                               ? "bg-blue-500"
-
                               : lead.status === "Qualified"
-
-                              ? "bg-green-500"
-
-                              : lead.status === "Lost"
-
-                              ? "bg-red-500"
-
-                              : "bg-yellow-500"
+                                ? "bg-green-500"
+                                : lead.status === "Lost"
+                                  ? "bg-red-500"
+                                  : "bg-yellow-500"
                           }
                         `}
-                      >
+                    >
+                      {lead.status}
+                    </span>
+                  </td>
 
-                        {lead.status}
+                  {/* SOURCE */}
 
-                      </span>
+                  <td>{lead.source}</td>
 
-                    </td>
+                  {/* ACTIONS */}
 
-                    {/* SOURCE */}
-
-                    <td>
-                      {lead.source}
-                    </td>
-
-                    {/* ACTIONS */}
-
-                    <td className="p-5">
-
-                      <div
-                        className="
+                  <td className="p-5">
+                    <div
+                      className="
                           flex
                           items-center
                           gap-3
                         "
-                      >
+                    >
+                      <EditLeadModal lead={lead} fetchLeads={fetchLeads} />
 
-                        <EditLeadModal
-                          lead={lead}
-                          fetchLeads={fetchLeads}
-                        />
-
-                        <Link
-                          to={`/leads/${lead._id}`}
-                          className="
+                      <Link
+                        to={`/leads/${lead._id}`}
+                        className="
                             h-10
                             px-4
                             rounded-xl
@@ -819,21 +580,14 @@ const Leads = () => {
                             gap-2
                             hover:bg-indigo-500/20
                           "
-                        >
+                      >
+                        <FiEye />
+                        View
+                      </Link>
 
-                          <FiEye />
-
-                          View
-
-                        </Link>
-
-                        <button
-                          onClick={() =>
-                            deleteLead(
-                              lead._id
-                            )
-                          }
-                          className="
+                      <button
+                        onClick={() => deleteLead(lead._id)}
+                        className="
                             h-10
                             px-4
                             rounded-xl
@@ -844,29 +598,17 @@ const Leads = () => {
                             gap-2
                             hover:bg-red-500/20
                           "
-                        >
-
-                          <FiTrash2 />
-
-                          Delete
-
-                        </button>
-
-                      </div>
-
-                    </td>
-
-                  </tr>
-
-                )
-              )}
-
+                      >
+                        <FiTrash2 />
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
-
           </table>
-
         </div>
-
       )}
 
       {/* PAGINATION */}
@@ -880,12 +622,9 @@ const Leads = () => {
           mt-8
         "
       >
-
         <button
           disabled={page === 1}
-          onClick={() =>
-            setPage(page - 1)
-          }
+          onClick={() => setPage(page - 1)}
           className="
             h-[48px]
             px-5
@@ -898,9 +637,7 @@ const Leads = () => {
             disabled:opacity-40
           "
         >
-
           Previous
-
         </button>
 
         <p
@@ -909,24 +646,12 @@ const Leads = () => {
             dark:text-slate-300
           "
         >
-
-          Page
-          {" "}
-          {page}
-          {" "}
-          of
-          {" "}
-          {totalPages}
-
+          Page {page} of {totalPages}
         </p>
 
         <button
-          disabled={
-            page === totalPages
-          }
-          onClick={() =>
-            setPage(page + 1)
-          }
+          disabled={page === totalPages}
+          onClick={() => setPage(page + 1)}
           className="
             h-[48px]
             px-5
@@ -939,17 +664,11 @@ const Leads = () => {
             disabled:opacity-40
           "
         >
-
           Next
-
         </button>
-
       </div>
-
     </div>
-
   );
-
 };
 
 export default Leads;

@@ -9,146 +9,100 @@ interface Props {
   children: React.ReactNode;
 }
 
-const AddLeadModal = ({
-  fetchLeads,
-  children,
-}: Props) => {
-
+const AddLeadModal = ({ fetchLeads, children }: Props) => {
   // MODAL STATE
 
-  const [open, setOpen] =
-    useState(false);
+  const [open, setOpen] = useState(false);
 
   // FORM STATE
 
-  const [formData, setFormData] =
-    useState({
-      name: "",
-      email: "",
-      status: "New",
-      source: "Website",
-    });
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    status: "New",
+    source: "Website",
+  });
 
   // LOADING
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
   // SUBMIT
-const handleSubmit = async () => {
+  const handleSubmit = async () => {
+    // NAME VALIDATION
 
-  // NAME VALIDATION
+    if (!formData.name.trim()) {
+      toast.error("Lead name is required");
 
-  if (!formData.name.trim()) {
+      return;
+    }
 
-    toast.error(
-      "Lead name is required"
-    );
+    // EMAIL VALIDATION
 
-    return;
+    if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      toast.error("Please enter a valid email");
 
-  }
+      return;
+    }
 
-  // EMAIL VALIDATION
+    try {
+      // START LOADING
 
-  if (
-    !/\S+@\S+\.\S+/.test(
-      formData.email
-    )
-  ) {
+      setLoading(true);
 
-    toast.error(
-      "Please enter a valid email"
-    );
+      // API REQUEST
 
-    return;
-
-  }
-
-  try {
-
-    // START LOADING
-
-    setLoading(true);
-
-    // API REQUEST
-
-    const res = await api.post(
-      "/leads",
-      {
+      const res = await api.post("/leads", {
         ...formData,
-      }
-    );
+      });
 
-    // SUCCESS TOAST
+      // SUCCESS TOAST
 
-    toast.success(
-      res.data?.message ||
-      "Lead added successfully 🚀"
-    );
+      toast.success(res.data?.message || "Lead added successfully 🚀");
 
-    // REFRESH LEADS
+      // REFRESH LEADS
 
-    await fetchLeads();
+      await fetchLeads();
 
-    // RESET FORM
+      // RESET FORM
 
-    setFormData({
-      name: "",
-      email: "",
-      status: "New",
-      source: "Website",
-    });
+      setFormData({
+        name: "",
+        email: "",
+        status: "New",
+        source: "Website",
+      });
 
-    // CLOSE MODAL
+      // CLOSE MODAL
 
-    setOpen(false);
+      setOpen(false);
+    } catch (error: any) {
+      console.log("ADD LEAD ERROR:", error);
 
-  } catch (error: any) {
+      // BACKEND ERROR MESSAGE
 
-    console.log(
-      "ADD LEAD ERROR:",
-      error
-    );
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        "Failed to add lead";
 
-    // BACKEND ERROR MESSAGE
+      toast.error(message);
+    } finally {
+      // STOP LOADING
 
-    const message =
-
-      error?.response?.data?.message ||
-
-      error?.response?.data?.error ||
-
-      "Failed to add lead";
-
-    toast.error(message);
-
-  } finally {
-
-    // STOP LOADING
-
-    setLoading(false);
-
-  }
-
-};
+      setLoading(false);
+    }
+  };
 
   return (
-
     <>
-
       {/* TRIGGER BUTTON */}
 
-      <div
-        onClick={() => setOpen(true)}
-      >
-        {children}
-      </div>
+      <div onClick={() => setOpen(true)}>{children}</div>
 
       {/* MODAL */}
 
       {open && (
-
         <div
           className="
             fixed
@@ -162,7 +116,6 @@ const handleSubmit = async () => {
             p-4
           "
         >
-
           {/* MODAL CARD */}
 
           <div
@@ -183,7 +136,6 @@ const handleSubmit = async () => {
               zoom-in-95
             "
           >
-
             {/* CLOSE BUTTON */}
 
             <button
@@ -207,7 +159,6 @@ const handleSubmit = async () => {
             {/* TITLE */}
 
             <div className="mb-8">
-
               <h2
                 className="
                   text-3xl
@@ -225,10 +176,8 @@ const handleSubmit = async () => {
                   mt-2
                 "
               >
-                Create a new lead for
-                your sales pipeline.
+                Create a new lead for your sales pipeline.
               </p>
-
             </div>
 
             {/* FORM */}
@@ -240,7 +189,6 @@ const handleSubmit = async () => {
                 gap-5
               "
             >
-
               {/* NAME */}
 
               <input
@@ -331,23 +279,13 @@ const handleSubmit = async () => {
                   transition-all
                 "
               >
+                <option>New</option>
 
-                <option>
-                  New
-                </option>
+                <option>Contacted</option>
 
-                <option>
-                  Contacted
-                </option>
+                <option>Qualified</option>
 
-                <option>
-                  Qualified
-                </option>
-
-                <option>
-                  Lost
-                </option>
-
+                <option>Lost</option>
               </select>
 
               {/* SOURCE */}
@@ -378,21 +316,12 @@ const handleSubmit = async () => {
                   transition-all
                 "
               >
+                <option>Website</option>
 
-                <option>
-                  Website
-                </option>
+                <option>Instagram</option>
 
-                <option>
-                  Instagram
-                </option>
-
-                <option>
-                  Referral
-                </option>
-
+                <option>Referral</option>
               </select>
-
             </div>
 
             {/* ACTIONS */}
@@ -405,7 +334,6 @@ const handleSubmit = async () => {
                 mt-8
               "
             >
-
               {/* CANCEL */}
 
               <button
@@ -422,9 +350,7 @@ const handleSubmit = async () => {
                   transition-all
                 "
               >
-
                 Cancel
-
               </button>
 
               {/* SUBMIT */}
@@ -448,27 +374,14 @@ const handleSubmit = async () => {
                   disabled:opacity-50
                 "
               >
-
-                {
-                  loading
-                    ? "Adding..."
-                    : "Add Lead"
-                }
-
+                {loading ? "Adding..." : "Add Lead"}
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       )}
-
     </>
-
   );
-
 };
 
 export default AddLeadModal;

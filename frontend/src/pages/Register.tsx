@@ -1,9 +1,6 @@
 import { useState } from "react";
 
-import {
-  Link,
-  useNavigate,
-} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import api from "../api/axios";
 
@@ -14,129 +11,75 @@ import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 
 const Register = () => {
+  const login = useAuthStore((state) => state.login);
 
-  const login =
-    useAuthStore(
-      (state) => state.login
-    );
+  const navigate = useNavigate();
 
-  const navigate =
-    useNavigate();
+  const [formData, setFormData] = useState({
+    name: "",
 
-  const [formData,
-    setFormData] =
-    useState({
+    email: "",
 
-      name: "",
+    password: "",
+  });
 
-      email: "",
+  const [loading, setLoading] = useState(false);
 
-      password: "",
-
-    });
-
-  const [loading,
-    setLoading] =
-    useState(false);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
-
       ...formData,
 
-      [e.target.name]:
-        e.target.value,
-
+      [e.target.name]: e.target.value,
     });
-
   };
 
-  const handleRegister =
-    async () => {
-
-      if (!formData.name) {
-
-      toast.error(
-        "Name required"
-      );
+  const handleRegister = async () => {
+    if (!formData.name) {
+      toast.error("Name required");
 
       return;
-
     }
 
     if (!formData.email.includes("@")) {
-
-      toast.error(
-        "Invalid email"
-      );
+      toast.error("Invalid email");
 
       return;
-
     }
 
     if (formData.password.length < 6) {
-
-      toast.error(
-        "Password too short"
-      );
+      toast.error("Password too short");
 
       return;
-
     }
 
     // API CALL
 
     try {
-
       setLoading(true);
 
-      const res =
-        await api.post(
-          "/auth/register",
-          {
+      const res = await api.post("/auth/register", {
+        ...formData,
 
-            ...formData,
-
-            role: "admin",
-
-          }
-        );
+        role: "admin",
+      });
 
       login(
-
         res.data.data.token,
 
-        res.data.data.user
-
+        res.data.data.user,
       );
 
-      toast.success(
-        "Account created successfully 🚀"
-      );
+      toast.success("Account created successfully 🚀");
 
-      navigate(
-        "/dashboard"
-      );
-
+      navigate("/dashboard");
     } catch (error) {
-
-      toast.error(
-        "Registration failed"
-      );
-
+      toast.error("Registration failed");
     } finally {
-
       setLoading(false);
-
     }
-
   };
 
   return (
-
     <div
       className="
         min-h-screen
@@ -149,7 +92,6 @@ const Register = () => {
         px-6
       "
     >
-
       {/* BACKGROUND GLOW */}
 
       <div
@@ -181,23 +123,19 @@ const Register = () => {
       {/* CARD */}
 
       <motion.div
-
         initial={{
           opacity: 0,
           scale: 0.95,
           y: 30,
         }}
-
         animate={{
           opacity: 1,
           scale: 1,
           y: 0,
         }}
-
         transition={{
           duration: 0.6,
         }}
-
         className="
           relative
           z-10
@@ -215,7 +153,6 @@ const Register = () => {
           shadow-2xl
         "
       >
-
         {/* LEFT */}
 
         <div
@@ -231,9 +168,7 @@ const Register = () => {
             text-white
           "
         >
-
           <div>
-
             <h1
               className="
                 text-5xl
@@ -252,13 +187,9 @@ const Register = () => {
                 leading-relaxed
               "
             >
-              Build stronger customer
-              relationships, manage
-              pipelines, and grow
-              revenue faster with
-              one powerful platform.
+              Build stronger customer relationships, manage pipelines, and grow
+              revenue faster with one powerful platform.
             </p>
-
           </div>
 
           {/* TESTIMONIAL */}
@@ -273,27 +204,17 @@ const Register = () => {
               backdrop-blur-xl
             "
           >
-
             <p className="text-white/80">
-              “Our sales workflow became
-              3x faster after switching
-              to Smart Leads CRM.”
+              “Our sales workflow became 3x faster after switching to Smart
+              Leads CRM.”
             </p>
 
             <div className="mt-5">
+              <h3 className="font-semibold">Emily Carter</h3>
 
-              <h3 className="font-semibold">
-                Emily Carter
-              </h3>
-
-              <p className="text-sm text-white/70">
-                Sales Director
-              </p>
-
+              <p className="text-sm text-white/70">Sales Director</p>
             </div>
-
           </div>
-
         </div>
 
         {/* RIGHT */}
@@ -306,9 +227,7 @@ const Register = () => {
             text-white
           "
         >
-
           <div className="max-w-md mx-auto">
-
             <h2
               className="
                 text-4xl
@@ -324,18 +243,15 @@ const Register = () => {
                 mt-3
               "
             >
-              Register to continue
-              to your dashboard
+              Register to continue to your dashboard
             </p>
 
             {/* FORM */}
 
             <div className="mt-10 space-y-6">
-
               {/* FULL NAME */}
 
               <div>
-
                 <label
                   className="
                     text-sm
@@ -367,13 +283,11 @@ const Register = () => {
                     transition-all
                   "
                 />
-
               </div>
 
               {/* EMAIL */}
 
               <div>
-
                 <label
                   className="
                     text-sm
@@ -405,13 +319,11 @@ const Register = () => {
                     transition-all
                   "
                 />
-
               </div>
 
               {/* PASSWORD */}
 
               <div>
-
                 <label
                   className="
                     text-sm
@@ -443,7 +355,6 @@ const Register = () => {
                     transition-all
                   "
                 />
-
               </div>
 
               {/* TERMS */}
@@ -457,7 +368,6 @@ const Register = () => {
                   text-slate-400
                 "
               >
-
                 <input
                   type="checkbox"
                   className="
@@ -466,28 +376,20 @@ const Register = () => {
                     bg-white/5
                   "
                 />
-
-                I agree to the
-                Terms & Conditions
-
+                I agree to the Terms & Conditions
               </label>
 
               {/* BUTTON */}
 
               <motion.button
-
                 whileHover={{
                   scale: 1.02,
                 }}
-
                 whileTap={{
                   scale: 0.98,
                 }}
-
                 onClick={handleRegister}
-
                 disabled={loading}
-
                 className="
                   w-full
                   bg-gradient-to-r
@@ -502,15 +404,8 @@ const Register = () => {
                   shadow-xl
                 "
               >
-
-                {
-                  loading
-                    ? "Creating Account..."
-                    : "Create Account"
-                }
-
+                {loading ? "Creating Account..." : "Create Account"}
               </motion.button>
-
             </div>
 
             {/* FOOTER */}
@@ -522,9 +417,7 @@ const Register = () => {
                 mt-8
               "
             >
-              Already have
-              an account?
-
+              Already have an account?
               <Link
                 to="/"
                 className="
@@ -535,19 +428,12 @@ const Register = () => {
               >
                 Login
               </Link>
-
             </p>
-
           </div>
-
         </div>
-
       </motion.div>
-
     </div>
-
   );
-
 };
 
 export default Register;

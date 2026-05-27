@@ -1,30 +1,29 @@
 import { Request, Response } from "express";
 
-import Lead from "../models/Lead";
+import {
+  createLeadService,
+  getLeadsService,
+  updateLeadService,
+  deleteLeadService,
+  getLeadByIdService,
+} from "../services/lead.service";
 
 import LeadActivity from "../models/LeadActivity";
 
 import Activity from "../models/activity.model";
+import { ApiResponse } from "../types/api";
 
 // CREATE LEAD
 
-export const createLead = async (
-  req: Request,
-  res: Response
-) => {
-
+export const createLead = async (req: Request, res: Response) => {
   try {
-
     // CREATE LEAD
 
-    const lead = await Lead.create(
-      req.body
-    );
+    const lead = await createLeadService(req.body);
 
     // LEAD ACTIVITY
 
     await LeadActivity.create({
-
       leadId: lead._id,
 
       leadName: lead.name,
@@ -32,55 +31,38 @@ export const createLead = async (
       action: "CREATED",
 
       performedBy: "Admin",
-
     });
 
     // DASHBOARD ACTIVITY
 
     await Activity.create({
+      action: "Lead Created",
 
-      action:
-        "Lead Created",
-
-      leadName:
-        lead.name,
-
+      leadName: lead.name,
     });
 
-    res.status(201).json({
-
+    const response: ApiResponse<any> = {
       success: true,
 
       data: lead,
+    };
 
-    });
-
+    res.status(201).json(response);
   } catch (error) {
-
     console.log(error);
 
     res.status(500).json({
-
       success: false,
 
-      message:
-        "Server Error",
-
+      message: "Server Error",
     });
-
   }
-
 };
 
 // GET LEADS
 
-export const getLeads = async (
-  req: Request,
-  res: Response
-) => {
-
+export const getLeads = async (req: Request, res: Response) => {
   try {
-
     const {
       search,
       status,
@@ -95,9 +77,7 @@ export const getLeads = async (
     // SEARCH
 
     if (search) {
-
       query.$or = [
-
         {
           name: {
             $regex: search,
@@ -111,334 +91,278 @@ export const getLeads = async (
             $options: "i",
           },
         },
-
       ];
-
     }
 
     // STATUS FILTER
 
     if (status) {
-
       query.status = status;
-
     }
 
     // SOURCE FILTER
 
     if (source) {
-
       query.source = source;
-
     }
 
     // PAGINATION
 
-    const pageNumber =
-      Number(page);
+    const pageNumber = Number(page);
 
-    const limitNumber =
-      Number(limit);
+    const limitNumber = Number(limit);
 
-    const skip =
-      (pageNumber - 1)
-      * limitNumber;
+    const skip = (pageNumber - 1) * limitNumber;
 
     // SORT
 
     const sortOption: any =
-
-      sort === "latest"
-
-        ? { createdAt: -1 }
-
-        : { createdAt: 1 };
+      sort === "latest" ? { createdAt: -1 } : { createdAt: 1 };
 
     // FETCH DATA
 
-    const [
-      leads,
-      total,
-    ] = await Promise.all([
+    const { leads, total } = await getLeadsService(
+      query,
 
-      Lead.find(query)
+      sortOption,
 
-        .sort(sortOption)
+      skip,
 
-        .skip(skip)
+      limitNumber,
+    );
 
-        .limit(limitNumber),
-
-      Lead.countDocuments(query),
-
-    ]);
-
-    res.status(200).json({
-
+    const response: ApiResponse<any> = {
       success: true,
 
-      data: leads,
+      data: {
+        leads,
 
-      pagination: {
+        pagination: {
+          page: pageNumber,
 
-        page: pageNumber,
+          limit: limitNumber,
 
-        limit: limitNumber,
+          total,
 
-        total,
-
-        totalPages:
-          Math.ceil(
-            total / limitNumber
-          ),
-
+          totalPages: Math.ceil(total / limitNumber),
+        },
       },
+    };
 
-    });
-
+    res.status(200).json(response);
   } catch (error) {
-
     console.log(error);
 
     res.status(500).json({
-
       success: false,
 
-      message:
-        "Server Error",
-
+      message: "Server Error",
     });
-
   }
-
 };
 
 // UPDATE LEAD
-
-export const updateLead = async (
-  req: Request,
-  res: Response
-) => {
-
+export const updateLead = async (req: Request, res: Response) => {
   try {
+    // FIND OLD LEAD
+    const oldLead = await getLeadByIdService(req.params.id as string);
 
-    const updatedLead =
-      await Lead.findByIdAndUpdate(
-
-        req.params.id,
-
-        req.body,
-
-        {
-          new: true,
-        }
-
-      );
-
-    if (!updatedLead) {
-
+    if (!oldLead) {
       return res.status(404).json({
-
         success: false,
 
-        message:
-          "Lead not found",
-
+        message: "Lead not found",
       });
-
     }
 
-    // LEAD ACTIVITY
+    // TRACK CHANGES
+
+    const changes = [];
+
+    // NAME
+
+    if (req.body.name && oldLead.name !== req.body.name) {
+      changes.push({
+        field: "name",
+
+        oldValue: oldLead.name,
+
+        newValue: req.body.name,
+      });
+    }
+
+    // EMAIL
+
+    if (req.body.email && oldLead.email !== req.body.email) {
+      changes.push({
+        field: "email",
+
+        oldValue: oldLead.email,
+
+        newValue: req.body.email,
+      });
+    }
+
+    // STATUS
+
+    if (req.body.status && oldLead.status !== req.body.status) {
+      changes.push({
+        field: "status",
+
+        oldValue: oldLead.status,
+
+        newValue: req.body.status,
+      });
+    }
+
+    // SOURCE
+
+    if (req.body.source && oldLead.source !== req.body.source) {
+      changes.push({
+        field: "source",
+
+        oldValue: oldLead.source,
+
+        newValue: req.body.source,
+      });
+    }
+
+    // UPDATE LEAD
+
+    const updatedLead = await updateLeadService(
+      req.params.id as string,
+
+      req.body,
+    );
+
+    // LEAD TIMELINE ACTIVITY
 
     await LeadActivity.create({
+      leadId: updatedLead?._id,
 
-      leadId:
-        updatedLead._id,
-
-      leadName:
-        updatedLead.name,
+      leadName: updatedLead?.name,
 
       action: "UPDATED",
 
       performedBy: "Admin",
-
     });
 
     // DASHBOARD ACTIVITY
 
     await Activity.create({
+      action: "Lead Updated",
 
-      action:
-        "Lead Updated",
+      leadName: updatedLead?.name,
 
-      leadName:
-        updatedLead.name,
+      performedBy: "Admin",
 
+      changes,
     });
 
-    res.status(200).json({
-
+    const response: ApiResponse<any> = {
       success: true,
 
       data: updatedLead,
+    };
 
-    });
-
+    res.status(200).json(response);
   } catch (error) {
-
     console.log(error);
 
     res.status(500).json({
-
       success: false,
 
-      message:
-        "Server Error",
-
+      message: "Server Error",
     });
-
   }
-
 };
 
 // DELETE LEAD
 
-export const deleteLead = async (
-  req: Request,
-  res: Response
-) => {
-
+export const deleteLead = async (req: Request, res: Response) => {
   try {
-
     // FIND LEAD
 
-    const lead =
-      await Lead.findById(
-        req.params.id
-      );
+    const lead = await getLeadByIdService(req.params.id as string);
 
     if (!lead) {
-
       return res.status(404).json({
-
         success: false,
 
-        message:
-          "Lead not found",
-
+        message: "Lead not found",
       });
-
     }
 
     // LEAD ACTIVITY
 
     await LeadActivity.create({
+      leadId: lead._id,
 
-      leadId:
-        lead._id,
-
-      leadName:
-        lead.name,
+      leadName: lead.name,
 
       action: "DELETED",
 
       performedBy: "Admin",
-
     });
 
     // DASHBOARD ACTIVITY
 
     await Activity.create({
+      action: "Lead Deleted",
 
-      action:
-        "Lead Deleted",
-
-      leadName:
-        lead.name,
-
+      leadName: lead.name,
     });
 
     // DELETE LEAD
 
-    await Lead.findByIdAndDelete(
-      req.params.id
-    );
+    await deleteLeadService(req.params.id as string);
 
-    res.status(200).json({
-
+    const response: ApiResponse<any> = {
       success: true,
 
-      message:
-        "Lead deleted successfully",
+      message: "Lead deleted successfully",
+    };
 
-    });
-
+    res.status(200).json(response);
   } catch (error) {
-
     console.log(error);
 
     res.status(500).json({
-
       success: false,
 
-      message:
-        "Server Error",
-
+      message: "Server Error",
     });
-
   }
-
 };
 
 // GET SINGLE LEAD
 
-export const getLeadById =
-  async (
-    req: Request,
-    res: Response
-  ) => {
+export const getLeadById = async (req: Request, res: Response) => {
+  try {
+    const lead = await getLeadByIdService(req.params.id as string);
 
-    try {
-
-      const lead =
-        await Lead.findById(
-          req.params.id
-        );
-
-      if (!lead) {
-
-        return res.status(404).json({
-
-          success: false,
-
-          message:
-            "Lead not found",
-
-        });
-
-      }
-
-      res.status(200).json({
-
-        success: true,
-
-        data: lead,
-
-      });
-
-    } catch (error) {
-
-      console.log(error);
-
-      res.status(500).json({
-
+    if (!lead) {
+      return res.status(404).json({
         success: false,
 
-        message:
-          "Server Error",
-
+        message: "Lead not found",
       });
-
     }
 
-  };
+    const response: ApiResponse<any> = {
+      success: true,
+
+      data: lead,
+    };
+
+    res.status(200).json(response);
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      success: false,
+
+      message: "Server Error",
+    });
+  }
+};

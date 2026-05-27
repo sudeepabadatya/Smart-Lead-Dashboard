@@ -5,12 +5,19 @@ import api from "../api/axios";
 import useAuthStore from "../context/authStore";
 import useThemeStore from "../context/themeStore";
 import { motion } from "framer-motion";
-import {FiX,FiMenu,FiChevronDown,FiUser,FiSettings,FiLogOut,} from "react-icons/fi";
+import {
+  FiX,
+  FiMenu,
+  FiChevronDown,
+  FiUser,
+  FiSettings,
+  FiLogOut,
+} from "react-icons/fi";
 import SidebarLink from "../components/ui/SidebarLink";
 import TableSkeleton from "../components/ui/TableSkeleton";
 import StatCard from "../components/ui/StatCard";
 import GradientButton from "../components/ui/GradientButton";
-import {FiMoon,} from "react-icons/fi";
+import { FiMoon } from "react-icons/fi";
 import type { Analytics } from "../types/analytics";
 
 import type { Activity } from "../types/activity";
@@ -27,19 +34,13 @@ const Dashboard = () => {
   const fetchAnalytics = async () => {
     try {
       setLoading(true);
-      const res =
-  await api.get("/analytics");
+      const res = await api.get("/analytics");
 
-setAnalytics(
-  res.data.data
-);
+      setAnalytics(res.data.data);
 
-const activityRes =
-  await api.get("/activities");
+      const activityRes = await api.get("/activities");
 
-setActivities(
-  activityRes.data.data
-);
+      setActivities(activityRes.data.data);
     } catch (error) {
       console.log(error);
     } finally {
@@ -57,10 +58,7 @@ setActivities(
     window.location.href = "/";
   };
 
- 
-
   return (
-    
     <div
       className="
         min-h-screen
@@ -79,8 +77,7 @@ setActivities(
       {/* SIDEBAR */}
 
       <motion.aside
-        
-         className={`
+        className={`
     fixed
     md:sticky
     top-0
@@ -98,11 +95,7 @@ setActivities(
     transition-all
     duration-300
 
-    ${
-      sidebarOpen
-        ? "translate-x-0"
-        : "-translate-x-full md:translate-x-0"
-    }
+    ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
   `}
       >
         {/* SIDEBAR HEADER */}
@@ -190,7 +183,7 @@ setActivities(
         transition={{
           duration: 0.5,
         }}
-     className="
+        className="
 flex-1
 p-5
 md:p-8
@@ -203,7 +196,7 @@ overflow-visible
         {/* TOPBAR */}
 
         <div
-        className="
+          className="
 flex
 items-center
 justify-between
@@ -270,8 +263,8 @@ overflow-visible
             {/* THEME */}
 
             <button
-  onClick={toggleTheme}
-  className="
+              onClick={toggleTheme}
+              className="
     w-12
     h-12
     rounded-2xl
@@ -286,9 +279,9 @@ overflow-visible
     hover:scale-105
     transition-all
   "
->
-  <FiMoon />
-</button>
+            >
+              <FiMoon />
+            </button>
 
             {/* PROFILE */}
 
@@ -575,11 +568,10 @@ z-[9999]
           </div>
         )}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-10">
+          {/* RECENT ACTIVITY */}
 
-  {/* RECENT ACTIVITY */}
-
-  <div
-    className="
+          <div
+            className="
       xl:col-span-2
       bg-white/70
       dark:bg-[#0F172A]
@@ -590,31 +582,25 @@ z-[9999]
       p-6
       backdrop-blur-xl
     "
-  >
-    <div className="flex items-center justify-between mb-6">
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold">Recent Activity</h2>
 
-      <h2 className="text-xl font-semibold">
-        Recent Activity
-      </h2>
-
-      <button
-        className="
+              <button
+                className="
           text-indigo-500
           text-sm
         "
-      >
-        View All
-      </button>
+              >
+                View All
+              </button>
+            </div>
 
-    </div>
-
-    <div className="space-y-5">
-
-      {activities.map((activity: any) => (
-
-        <div
-          key={activity.id}
-          className="
+            <div className="space-y-5">
+              {activities.map((activity: any) => (
+                <div
+                  key={activity.id}
+                  className="
             flex
             items-center
             justify-between
@@ -623,48 +609,51 @@ z-[9999]
             dark:border-gray-800
             pb-4
           "
-        >
+                >
+                  <div>
+                    <h3 className="font-medium">{activity.action}</h3>
+                    {activity.changes?.map((change: any, index: number) => (
+                      <p
+                        key={index}
+                        className="
+          text-xs
+          text-slate-500
+          mt-1
+        "
+                      >
+                        {change.field}: {change.oldValue}
+                        {" → "}
+                        {change.newValue}
+                      </p>
+                    ))}
 
-          <div>
-
-            <h3 className="font-medium">
-              {activity.action}
-            </h3>
-
-            <p
-              className="
+                    <p
+                      className="
                 text-sm
                 text-slate-500
               "
-            >
-              {activity.leadName}
-            </p>
+                    >
+                      {activity.leadName}
+                    </p>
+                  </div>
 
-          </div>
-
-          <span
-            className="
+                  <span
+                    className="
               text-xs
               text-slate-400
             "
-          >
-            {new Date(
-  activity.createdAt
-).toLocaleDateString()}
-          </span>
+                  >
+                    {new Date(activity.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
 
-        </div>
+          {/* QUICK STATS */}
 
-      ))}
-
-    </div>
-
-  </div>
-
-  {/* QUICK STATS */}
-
-  <div
-    className="
+          <div
+            className="
       bg-white/70
       dark:bg-[#0F172A]
       border
@@ -674,67 +663,50 @@ z-[9999]
       p-6
       backdrop-blur-xl
     "
-  >
-
-    <h2
-      className="
+          >
+            <h2
+              className="
         text-xl
         font-semibold
         mb-6
       "
-    >
-      Quick Insights
-    </h2>
+            >
+              Quick Insights
+            </h2>
 
-    <div className="space-y-6">
+            <div className="space-y-6">
+              <div>
+                <p className="text-slate-500 text-sm">Best Source</p>
 
-      <div>
+                <h3 className="text-2xl font-bold">
+                  {analytics?.topSource || "N/A"}
+                </h3>
+              </div>
 
-        <p className="text-slate-500 text-sm">
-          Best Source
-        </p>
+              <div>
+                <p className="text-slate-500 text-sm">Conversion Trend</p>
 
-        <h3 className="text-2xl font-bold">
-         {analytics?.topSource || "N/A"}
-        </h3>
-
-      </div>
-
-      <div>
-
-        <p className="text-slate-500 text-sm">
-          Conversion Trend
-        </p>
-
-        <h3
-          className="
+                <h3
+                  className="
             text-2xl
             font-bold
             text-green-500
           "
-        >
-          {analytics?.conversionRate || 0}%
-        </h3>
+                >
+                  {analytics?.conversionRate || 0}%
+                </h3>
+              </div>
 
-      </div>
+              <div>
+                <p className="text-slate-500 text-sm">Active Leads</p>
 
-      <div>
-
-        <p className="text-slate-500 text-sm">
-          Active Leads
-        </p>
-
-        <h3 className="text-2xl font-bold">
-          {analytics?.activeLeads || 0}
-        </h3>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
+                <h3 className="text-2xl font-bold">
+                  {analytics?.activeLeads || 0}
+                </h3>
+              </div>
+            </div>
+          </div>
+        </div>
       </motion.main>
     </div>
   );

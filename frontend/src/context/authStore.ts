@@ -1,5 +1,5 @@
-import { create }from "zustand";
-import { persist }from "zustand/middleware";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 interface User {
   id?: string;
@@ -11,46 +11,43 @@ interface User {
 interface AuthState {
   token: string | null;
   user: User | null;
-  login: (token: string,user: User) => void;
+  login: (token: string, user: User) => void;
   logout: () => void;
 }
 
-const useAuthStore =
-  create<AuthState>()(
+const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      token: null,
 
-    persist(
+      user: null,
 
-      (set) => ({
+      login: (token, user) => {
 
-        token: null,
+  localStorage.setItem("token", token);
 
-        user: null,
+  set({
+    token,
+    user,
+  });
 
-        login: (
-          token,
-          user
-        ) =>
+},
+logout: () => {
 
-          set({
-            token,
-            user,
-          }),
+  localStorage.removeItem("token");
 
-        logout: () =>
+  set({
+    token: null,
+    user: null,
+  });
 
-          set({
-            token: null,
-            user: null,
-          }),
+},
+    }),
 
-      }),
-
-      {
-        name: "auth-storage",
-      }
-
-    )
-
-  );
+    {
+      name: "auth-storage",
+    },
+  ),
+);
 
 export default useAuthStore;

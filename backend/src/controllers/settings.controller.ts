@@ -1,181 +1,117 @@
 import { Request, Response } from "express";
 
 import bcrypt from "bcryptjs";
-
 import User from "../models/user";
+import { ApiResponse } from "../types/api";
 interface AuthRequest extends Request {
   user?: any;
 }
-export const getProfile =
-  async (
-    req: AuthRequest,
-    res: Response
-  ) => {
+export const getProfile = async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await User.findById(req.user.id).select("-password");
 
-    try {
+    const response: ApiResponse<any> = {
+      success: true,
 
-      const user =
-        await User.findById(
-          req.user.id
-        ).select("-password");
+      data: user,
+    };
 
-      res.status(200).json({
+    res.status(200).json(response);
+  } catch (error) {
+    const response: ApiResponse<any> = {
+      success: false,
 
-        success: true,
+      message: "Failed to fetch profile",
+    };
 
-        data: user,
+    res.status(500).json(response);
+  }
+};
 
-      });
+export const updateProfile = async (req: AuthRequest, res: Response) => {
+  try {
+    const { name } = req.body;
 
-    } catch (error) {
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
 
-      res.status(500).json({
-
-        success: false,
-
-        message:
-          "Failed to fetch profile",
-
-      });
-
-    }
-
-  };
-
-export const updateProfile =
-  async (
-    req: AuthRequest,
-    res: Response
-  ) => {
-
-    try {
-
-      const {
+      {
         name,
-      } = req.body;
+      },
 
-      const user =
-        await User.findByIdAndUpdate(
+      {
+        new: true,
+      },
+    ).select("-password");
 
-          req.user.id,
+    const response: ApiResponse<any> = {
+      success: true,
 
-          {
-            name,
-          },
+      data: user,
 
-          {
-            new: true,
-          }
+      message: "Profile updated",
+    };
 
-        ).select("-password");
+    res.status(200).json(response);
+  } catch (error) {
+    const response: ApiResponse<any> = {
+      success: false,
 
-      res.status(200).json({
+      message: "Failed to update profile",
+    };
 
-        success: true,
+    res.status(500).json(response);
+  }
+};
 
-        data: user,
+export const changePassword = async (req: AuthRequest, res: Response) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
 
-        message:
-          "Profile updated",
+    const user = await User.findById(req.user.id);
 
-      });
-
-    } catch (error) {
-
-      res.status(500).json({
-
+    if (!user) {
+      const response: ApiResponse<any> = {
         success: false,
 
-        message:
-          "Failed to update profile",
+        message: "User not found",
+      };
 
-      });
-
+      return res.status(404).json(response);
     }
 
-  };
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
 
-export const changePassword =
-  async (
-    req: AuthRequest,
-    res: Response
-  ) => {
-
-    try {
-
-      const {
-        currentPassword,
-        newPassword,
-      } = req.body;
-
-      const user =
-        await User.findById(
-          req.user.id
-        );
-
-      if (!user) {
-
-        return res.status(404).json({
-
-          success: false,
-
-          message:
-            "User not found",
-
-        });
-
-      }
-
-      const isMatch =
-        await bcrypt.compare(
-          currentPassword,
-          user.password
-        );
-
-      if (!isMatch) {
-
-        return res.status(400).json({
-
-          success: false,
-
-          message:
-            "Current password incorrect",
-
-        });
-
-      }
-
-      const hashedPassword =
-        await bcrypt.hash(
-          newPassword,
-          10
-        );
-
-      user.password =
-        hashedPassword;
-
-      await user.save();
-
-      res.status(200).json({
-
-        success: true,
-
-        message:
-          "Password updated",
-
-      });
-
-    } catch (error) {
-
-      res.status(500).json({
-
+    if (!isMatch) {
+      const response: ApiResponse<any> = {
         success: false,
 
-        message:
-          "Failed to change password",
+        message: "Current password incorrect",
+      };
 
-      });
-
+      return res.status(400).json(response);
     }
 
-  };
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    user.password = hashedPassword;
+
+    await user.save();
+
+    const response: ApiResponse<any> = {
+      success: true,
+
+      message: "Password updated",
+    };
+
+    res.status(200).json(response);
+  } catch (error) {
+    const response: ApiResponse<any> = {
+      success: false,
+
+      message: "Failed to change password",
+    };
+
+    res.status(500).json(response);
+  }
+};
