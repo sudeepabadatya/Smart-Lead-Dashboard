@@ -1,4 +1,6 @@
 export interface Activity {
+  changes: any;
+  performedBy: ReactNode;
 
   _id: string;
 

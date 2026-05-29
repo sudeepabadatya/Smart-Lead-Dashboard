@@ -1,7 +1,3 @@
-// =========================================
-// src/components/leads/LeadFilters.tsx
-// =========================================
-
 interface Props {
 
   search: string;

@@ -21,7 +21,7 @@ import {
 
 import type { Analytics } from "../types/analytics";
 
-const Analytics = () => {
+const Analytic = () => {
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -477,4 +477,4 @@ const Analytics = () => {
   );
 };
 
-export default Analytics;
+export default Analytic;

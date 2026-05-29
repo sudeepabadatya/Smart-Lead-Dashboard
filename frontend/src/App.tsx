@@ -5,7 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import Leads from "./pages/leads";
 import Register from "./pages/Register";
 import ProtectedRoute from "./routes/ProtectedRoute";
-import Analytics from "./pages/Analytics";
+import Analytic from "./pages/Analytics";
 import Settings from "./pages/Settings";
 import LeadDetails from "./pages/LeadDetails";
 function App() {
@@ -16,7 +16,7 @@ function App() {
         <Route path="/dashboard"element={<ProtectedRoute><Dashboard /></ProtectedRoute>}/>
         <Route path="/leads" element={<Leads />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/analytics" element={<Analytic />} />
         <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>}/>
         <Route path="/leads/:id" element={<LeadDetails />} />
       </Routes>

@@ -1,16 +1,10 @@
-
 interface Props {
   title: string;
   subtitle: string;
 }
 
-const Topbar = ({
-  title,
-  subtitle,
-}: Props) => {
-
+const Topbar = ({ title, subtitle }: Props) => {
   return (
-
     <div
       className="
         mb-8
@@ -19,9 +13,7 @@ const Topbar = ({
         justify-between
       "
     >
-
       <div>
-
         <h1
           className="
             text-4xl
@@ -41,13 +33,9 @@ const Topbar = ({
         >
           {subtitle}
         </p>
-
       </div>
-
     </div>
-
   );
-
 };
 
 export default Topbar;

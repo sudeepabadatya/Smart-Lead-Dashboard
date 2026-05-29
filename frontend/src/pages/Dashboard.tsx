@@ -11,7 +11,7 @@ import {
   FiChevronDown,
   FiUser,
   FiSettings,
-  FiLogOut,
+  
 } from "react-icons/fi";
 import SidebarLink from "../components/ui/SidebarLink";
 import TableSkeleton from "../components/ui/TableSkeleton";

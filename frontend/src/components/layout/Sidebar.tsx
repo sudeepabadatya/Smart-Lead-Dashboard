@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 
 interface Props {
@@ -6,13 +5,8 @@ interface Props {
   setSidebarOpen: (value: boolean) => void;
 }
 
-const Sidebar = ({
-  sidebarOpen,
-  setSidebarOpen,
-}: Props) => {
-
+const Sidebar = ({ sidebarOpen, setSidebarOpen }: Props) => {
   return (
-
     <aside
       className={`
         fixed
@@ -29,14 +23,9 @@ const Sidebar = ({
         transition-all
         duration-300
 
-        ${
-          sidebarOpen
-            ? "translate-x-0"
-            : "-translate-x-full md:translate-x-0"
-        }
+        ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
       `}
     >
-
       <h1
         className="
           text-2xl
@@ -50,7 +39,6 @@ const Sidebar = ({
       </h1>
 
       <div className="space-y-3">
-
         {[
           {
             name: "Dashboard",
@@ -71,15 +59,11 @@ const Sidebar = ({
             name: "Settings",
             path: "/settings",
           },
-
         ].map((item) => (
-
           <Link
             key={item.path}
             to={item.path}
-            onClick={() =>
-              setSidebarOpen(false)
-            }
+            onClick={() => setSidebarOpen(false)}
             className="
               block
               px-4
@@ -94,15 +78,10 @@ const Sidebar = ({
           >
             {item.name}
           </Link>
-
         ))}
-
       </div>
-
     </aside>
-
   );
-
 };
 
 export default Sidebar;

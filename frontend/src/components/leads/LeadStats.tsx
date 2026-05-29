@@ -1,7 +1,3 @@
-// =========================================
-// src/components/leads/LeadStats.tsx
-// =========================================
-
 interface Props {
 
   total: number;

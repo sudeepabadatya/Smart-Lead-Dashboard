@@ -1,19 +1,11 @@
-
 interface Props {
-
   title: string;
 
   value: string | number;
-
 }
 
-const AnalyticsCard = ({
-  title,
-  value,
-}: Props) => {
-
+const AnalyticsCard = ({ title, value }: Props) => {
   return (
-
     <div
       className="
         bg-white
@@ -25,7 +17,6 @@ const AnalyticsCard = ({
         p-6
       "
     >
-
       <p
         className="
           text-slate-500
@@ -46,11 +37,8 @@ const AnalyticsCard = ({
       >
         {value}
       </h2>
-
     </div>
-
   );
-
 };
 
 export default AnalyticsCard;

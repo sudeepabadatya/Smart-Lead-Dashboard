@@ -1,19 +1,11 @@
-
 interface Props {
-
   title: string;
 
   children: React.ReactNode;
-
 }
 
-const ChartCard = ({
-  title,
-  children,
-}: Props) => {
-
+const ChartCard = ({ title, children }: Props) => {
   return (
-
     <div
       className="
         bg-white
@@ -25,7 +17,6 @@ const ChartCard = ({
         p-6
       "
     >
-
       <h2
         className="
           text-xl
@@ -39,11 +30,8 @@ const ChartCard = ({
       </h2>
 
       {children}
-
     </div>
-
   );
-
 };
 
 export default ChartCard;
