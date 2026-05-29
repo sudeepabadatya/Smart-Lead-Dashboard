@@ -1,135 +1,70 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-  useParams,
-  Link,
-} from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 
-import {
-  motion,
-} from "framer-motion";
+import { motion } from "framer-motion";
 
 import api from "../api/axios";
 
-import {
-  FiArrowLeft,
-  FiEdit,
-  FiMail,
-  FiTag,
-  FiCalendar,
-} from "react-icons/fi";
+import { FiArrowLeft, FiEdit, FiMail, FiTag, FiCalendar } from "react-icons/fi";
 import type { Lead } from "../types/lead";
 
 import type { Activity } from "../types/activity";
 const LeadDetails = () => {
-
   const { id } = useParams();
+  const [lead, setLead] = useState<Lead | null>(null);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const fetchLead = async () => {
+    try {
+      const res = await api.get(`/leads/${id}`);
 
-  const [
-    lead,
-    setLead
-  ] = useState<Lead | null>(null);
+      setLead(res.data.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const fetchActivities = async () => {
+    try {
+      const res = await api.get(`/activities/${id}`);
 
-  const [
-    activities,
-    setActivities
-  ] = useState<Activity| null>(null);
-
-  const [
-    loading,
-    setLoading
-  ] = useState(true);
-
-  // FETCH LEAD
-
-  const fetchLead =
-    async () => {
-
-      try {
-
-        const res =
-          await api.get(
-            `/leads/${id}`
-          );
-
-        setLead(
-          res.data.data
-        );
-
-      } catch (error) {
-
-        console.log(error);
-
-      }
-    };
-
-  // FETCH ACTIVITIES
-
-  const fetchActivities =
-    async () => {
-
-      try {
-
-        const res =
-          await api.get(
-            `/activities/${id}`
-          );
-
-        setActivities(
-          res.data.data
-        );
-
-      } catch (error) {
-
-        console.log(error);
-
-      } finally {
-
-        setLoading(false);
-
-      }
-    };
+      setActivities(res.data.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-
     fetchLead();
 
     fetchActivities();
-
   }, []);
 
   // STATUS COLOR
 
-  const getStatusColor =
-    (status: string) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "New":
+        return "bg-blue-500";
 
-      switch (status) {
+      case "Qualified":
+        return "bg-green-500";
 
-        case "New":
-          return "bg-blue-500";
+      case "Lost":
+        return "bg-red-500";
 
-        case "Qualified":
-          return "bg-green-500";
+      case "Contacted":
+        return "bg-yellow-500";
 
-        case "Lost":
-          return "bg-red-500";
-
-        case "Contacted":
-          return "bg-yellow-500";
-
-        default:
-          return "bg-gray-500";
-
-      }
-    };
+      default:
+        return "bg-gray-500";
+    }
+  };
 
   if (loading) {
-
     return (
-
       <div
         className="
           min-h-screen
@@ -143,12 +78,10 @@ const LeadDetails = () => {
       >
         Loading...
       </div>
-
     );
   }
 
   return (
- 
     <div
       className="
         min-h-screen
@@ -160,7 +93,6 @@ const LeadDetails = () => {
         p-8
       "
     >
-
       {/* TOP */}
 
       <div
@@ -171,9 +103,7 @@ const LeadDetails = () => {
           mb-10
         "
       >
-
         <div className="flex items-center gap-4">
-
           <Link
             to="/leads"
             className="
@@ -184,23 +114,14 @@ const LeadDetails = () => {
               transition-all
             "
           >
-
             <FiArrowLeft size={22} />
-
           </Link>
 
           <div>
+            <h1 className="text-5xl font-bold">Lead Details</h1>
 
-            <h1 className="text-5xl font-bold">
-              Lead Details
-            </h1>
-
-            <p className="text-slate-400 mt-2">
-              Complete lead profile
-            </p>
-
+            <p className="text-slate-400 mt-2">Complete lead profile</p>
           </div>
-
         </div>
 
         {/* EDIT */}
@@ -221,13 +142,9 @@ const LeadDetails = () => {
             transition-all
           "
         >
-
           <FiEdit />
-
           Edit Lead
-
         </button>
-
       </div>
 
       {/* GRID */}
@@ -240,21 +157,17 @@ const LeadDetails = () => {
           gap-8
         "
       >
-
         {/* LEFT */}
 
         <motion.div
-
           initial={{
             opacity: 0,
             y: 20,
           }}
-
           animate={{
             opacity: 1,
             y: 0,
           }}
-
           className="
             xl:col-span-1
             bg-white/5
@@ -265,7 +178,6 @@ const LeadDetails = () => {
             p-8
           "
         >
-
           {/* AVATAR */}
 
           <div
@@ -284,18 +196,12 @@ const LeadDetails = () => {
               mb-6
             "
           >
-
-            {lead?.name
-              ?.charAt(0)
-              ?.toUpperCase()}
-
+            {lead?.name?.charAt(0)?.toUpperCase()}
           </div>
 
           {/* NAME */}
 
-          <h2 className="text-3xl font-bold">
-            {lead?.name}
-          </h2>
+          <h2 className="text-3xl font-bold">{lead?.name}</h2>
 
           {/* EMAIL */}
 
@@ -308,11 +214,9 @@ const LeadDetails = () => {
               text-slate-300
             "
           >
-
             <FiMail />
 
             {lead?.email}
-
           </div>
 
           {/* SOURCE */}
@@ -326,11 +230,9 @@ const LeadDetails = () => {
               text-slate-300
             "
           >
-
             <FiTag />
 
             {lead?.source}
-
           </div>
 
           {/* CREATED */}
@@ -344,21 +246,14 @@ const LeadDetails = () => {
               text-slate-300
             "
           >
-
             <FiCalendar />
 
-            {
-              new Date(
-                lead?.createdAt
-              ).toLocaleDateString()
-            }
-
+            {new Date(lead?.createdAt).toLocaleDateString()}
           </div>
 
           {/* STATUS */}
 
           <div className="mt-8">
-
             <span
               className={`
                 px-5
@@ -366,38 +261,28 @@ const LeadDetails = () => {
                 rounded-full
                 text-sm
                 font-semibold
-                ${getStatusColor(
-                  lead?.status
-                )}
+                ${getStatusColor(lead?.status)}
               `}
             >
-
               {lead?.status}
-
             </span>
-
           </div>
-
         </motion.div>
 
         {/* RIGHT */}
 
         <motion.div
-
           initial={{
             opacity: 0,
             y: 20,
           }}
-
           animate={{
             opacity: 1,
             y: 0,
           }}
-
           transition={{
             delay: 0.2,
           }}
-
           className="
             xl:col-span-2
             bg-white/5
@@ -408,45 +293,34 @@ const LeadDetails = () => {
             p-8
           "
         >
-
-          <h2 className="text-3xl font-bold mb-8">
-            Activity Timeline
-          </h2>
+          <h2 className="text-3xl font-bold mb-8">Activity Timeline</h2>
 
           <div className="space-y-6">
-
-            {
-              activities.map(
-                (
-                  item,
-                  index
-                ) => (
-
-                  <div
-                    key={index}
-                    className="
+            {activities.map((item, index) => (
+              <div
+                key={index}
+                className="
                       flex
                       items-start
                       gap-4
                     "
-                  >
+              >
+                {/* DOT */}
 
-                    {/* DOT */}
-
-                    <div
-                      className="
+                <div
+                  className="
                         w-4
                         h-4
                         rounded-full
                         mt-2
                         bg-indigo-500
                       "
-                    />
+                />
 
-                    {/* CONTENT */}
+                {/* CONTENT */}
 
-                    <div
-                      className="
+                <div
+                  className="
                         flex-1
                         bg-white/5
                         border
@@ -454,70 +328,42 @@ const LeadDetails = () => {
                         p-5
                         rounded-2xl
                       "
-                    >
-
-                      <div
-                        className="
+                >
+                  <div
+                    className="
                           flex
                           items-center
                           justify-between
                         "
-                      >
+                  >
+                    <h3 className="font-semibold">{item.action}</h3>
 
-                        <h3 className="font-semibold">
-
-                          {item.action}
-
-                        </h3>
-
-                        <p
-                          className="
+                    <p
+                      className="
                             text-sm
                             text-slate-400
                           "
-                        >
+                    >
+                      {new Date(item.createdAt).toLocaleString()}
+                    </p>
+                  </div>
 
-                          {
-                            new Date(
-                              item.createdAt
-                            ).toLocaleString()
-                          }
-
-                        </p>
-
-                      </div>
-
-                      <p
-                        className="
+                  <p
+                    className="
                           mt-2
                           text-slate-300
                         "
-                      >
-
-                        Performed by:
-                        {" "}
-                        {item.performedBy}
-
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                )
-              )
-            }
-
+                  >
+                    Performed by: {item.performedBy}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
-
         </motion.div>
-
       </div>
-
     </div>
-
   );
-
 };
 
 export default LeadDetails;
