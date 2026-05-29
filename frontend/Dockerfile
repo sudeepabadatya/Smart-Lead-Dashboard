@@ -1,13 +1,17 @@
-FROM node:20
+FROM node:20-alpine
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install
+ENV NODE_OPTIONS=--max_old_space_size=512
+
+RUN npm install --legacy-peer-deps
 
 COPY . .
 
+RUN npm run build
+
 EXPOSE 5173
 
-CMD ["npm", "run", "dev", "--", "--host"]
+CMD ["npm", "run", "preview", "--", "--host"]
