@@ -5,14 +5,7 @@ import api from "../api/axios";
 import useAuthStore from "../context/authStore";
 import useThemeStore from "../context/themeStore";
 import { motion } from "framer-motion";
-import {
-  FiX,
-  FiMenu,
-  FiChevronDown,
-  FiUser,
-  FiSettings,
-  
-} from "react-icons/fi";
+import { FiX, FiMenu, FiChevronDown, FiUser, FiSettings } from "react-icons/fi";
 import SidebarLink from "../components/ui/SidebarLink";
 import TableSkeleton from "../components/ui/TableSkeleton";
 import StatCard from "../components/ui/StatCard";

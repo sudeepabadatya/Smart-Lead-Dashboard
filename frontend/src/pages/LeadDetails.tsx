@@ -248,7 +248,7 @@ const LeadDetails = () => {
           >
             <FiCalendar />
 
-            {new Date(lead?.createdAt).toLocaleDateString()}
+            {new Date(lead?.createdAt ?? Date.now()).toLocaleDateString()}
           </div>
 
           {/* STATUS */}
@@ -261,7 +261,7 @@ const LeadDetails = () => {
                 rounded-full
                 text-sm
                 font-semibold
-                ${getStatusColor(lead?.status)}
+                ${getStatusColor(lead?.status ?? "")}
               `}
             >
               {lead?.status}
